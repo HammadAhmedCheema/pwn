@@ -1,0 +1,51 @@
+#!/bin/bash
+
+# Usage: ./download_all.sh <username> <password>
+# Example: ./download_all.sh coin1 guest
+
+set -e  # Exit on any error
+
+# Check arguments
+if [ "$#" -ne 2 ]; then
+    echo "Usage: get_pwnable_files <username> <password>"
+    echo "Example: get_pwnable_files coin1 guest"
+    exit 1
+fi
+
+USER="$1"
+PASS="$2"
+HOST="pwnable.kr"
+PORT="2222"
+REMOTE_DIR="/home/$USER"
+LOCAL_DIR="./$USER"
+
+# Create local directory
+mkdir -p "$LOCAL_DIR"
+
+echo "🔍 Connecting to $USER@$HOST:$PORT"
+echo "📁 Downloading files from $REMOTE_DIR to $LOCAL_DIR"
+
+# Export password for sshpass
+export SSHPASS="$PASS"
+
+# Use sshpass + ssh to list all readable files
+echo "📂 Listing accessible files..."
+
+sshpass -e ssh -p "$PORT" "$USER@$HOST" "
+    find '$REMOTE_DIR' -type f -readable 2>/dev/null
+" | while read remote_file; do
+    # Compute relative path
+    rel_path="${remote_file#$REMOTE_DIR/}"
+    local_path="$LOCAL_DIR/$rel_path"
+    
+    # Create subdirectories as needed
+    mkdir -p "$(dirname "$local_path")"
+    
+    # Download the file
+    echo "⬇️  Downloading: $remote_file"
+    sshpass -e scp -P "$PORT" "$USER@$HOST:$remote_file" "$local_path" 2>/dev/null && \
+        echo "✅ Success: $rel_path" || \
+        echo "❌ Failed: $remote_file"
+done
+
+echo "🎉 All accessible files downloaded to: $LOCAL_DIR"
