@@ -1,0 +1,2 @@
+once you connect to port 9003, the "simplelogin" will be executed under simplelogin_pwn privilege.
+make connection to challenge (nc 0 9003) then get the flag.

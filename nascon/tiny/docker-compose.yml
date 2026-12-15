@@ -1,0 +1,7 @@
+services:
+    chall:
+        build:
+            context: .
+            dockerfile: ./Dockerfile
+        ports: 
+            - 9090:8000

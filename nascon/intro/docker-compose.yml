@@ -1,0 +1,7 @@
+services:
+  chall:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - 31337:8000
